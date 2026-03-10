@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Expense Tracker - Smart Spending Made Simple</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', -apple-system, sans-serif; 
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            color: #e0e6ed;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        /* Login Screen */
+        #login-screen { 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh;
+        }
+        .login-card {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(79, 172, 254, 0.3);
+            padding: 60px 50px;
+            border-radius: 25px;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.6);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        .login-card h1 { 
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.5em;
+            margin-bottom: 40px;
+        }
+        .login-input { 
+            width: 100%; 
+            padding: 18px 20px; 
+            margin: 15px 0; 
+            background: rgba(255,255,255,0.08);
+            border: 2px solid rgba(79, 172, 254, 0.3);
+            border-radius: 15px; 
+            font-size: 16px; 
+            color: #e0e6ed;
+        }
+        .login-input:focus { border-color: #4facfe; box-shadow: 0 0 0 4px rgba(79, 172, 254, 0.2); }
+        .login-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: #0f0f23;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .login-btn:hover { transform: translateY(-2px); box-shadow: 0 15px 35px rgba(79, 172, 254, 0.4); }
+        
+        /* Main Screens */
+        .main-screen { display: none; }
+        header { text-align: center; margin-bottom: 50px; padding: 30px 0; }
+        header h1 { 
+            font-size: 3em; 
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+        
+        .screen { 
+            display: none; 
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(79, 172, 254, 0.2);
+            padding: 50px;
+            border-radius: 25px; 
+            box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+            animation: slideIn 0.6s ease-out;
+        }
+        .screen.active { display: block; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        
+        h2 { 
+            font-size: 2.5em; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+        }
+        
+        /* BIG Horizontal Buttons */
+        .horizontal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 50px;
+        }
+        .horizontal-actions button { 
+            flex: 1; 
+            min-width: 180px;
+            padding: 25px 35px; /* BIGGER */
+            border: none; 
+            border-radius: 20px; 
+            font-size: 18px; /* BIGGER */
+            font-weight: 700;
+            cursor: pointer; 
+            transition: all 0.3s ease;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        
+        /* BIG Proceed & Back Buttons */
+        .big-btn {
+            padding: 25px 40px !important; /* BIGGER */
+            font-size: 20px !important; /* BIGGER */
+            min-height: 65px !important;
+            border-radius: 20px !important;
+            font-weight: 700 !important;
+            margin: 10px !important;
+        }
+        
+        .btn-primary { 
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: #0f0f23;
+        }
+        .btn-secondary { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        button:hover { transform: translateY(-8px); box-shadow: 0 25px 50px rgba(0,0,0,0.4); }
+        
+        /* Forms */
+        .form-container { max-width: 550px; margin: 0 auto; display: flex; flex-direction: column; gap: 25px; }
+        input, select { 
+            padding: 18px 20px; 
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(79, 172, 254, 0.3);
+            border-radius: 16px; 
+            font-size: 16px; 
+            color: #e0e6ed;
+        }
+        input::placeholder { color: #a0aec0; }
+        input:focus, select:focus { border-color: #4facfe; box-shadow: 0 0 0 4px rgba(79, 172, 254, 0.2); }
+        
+        .stats { 
+            text-align: center; 
+            font-size: 28px; 
+            font-weight: 700; 
+            margin: 40px 0; 
+            padding: 30px 40px;
+            background: linear-gradient(135deg, rgba(79, 172, 254, 0.2) 0%, rgba(0, 242, 254, 0.1) 100%);
+            border: 1px solid rgba(79, 172, 254, 0.3);
+            border-radius: 20px;
+        }
+        
+        /* Chart */
+        #spending-chart { width: 100%; height: 400px; margin: 40px 0; border-radius: 20px; background: rgba(255,255,255,0.05); border: 1px solid rgba(79, 172, 254, 0.2); }
+        
+        /* Expense List */
+        .expense-item { 
+            background: rgba(255,255,255,0.08);
+            padding: 25px; 
+            margin: 20px 0; 
+            border-radius: 16px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .expense-amount { font-size: 24px; font-weight: 700; color: #4facfe; }
+        .delete-btn, .edit-btn { padding: 10px 20px; border-radius: 12px; font-weight: 600; margin-left: 10px; }
+        .delete-btn { background: linear-gradient(135deg, #ff6b6b, #ee5a52); color: white; }
+        .edit-btn { background: linear-gradient(135deg, #00b894, #00cec9); color: white; }
+        
+        /* Budget Alert Popup */
+        .budget-alert {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+            padding: 40px 50px;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 0 30px 80px rgba(255, 107, 107, 0.5);
+            z-index: 1000;
+            font-size: 20px;
+            font-weight: 700;
+            max-width: 400px;
+            animation: bounceIn 0.5s ease-out;
+        }
+        @keyframes bounceIn {
+            0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.05); }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+        .budget-alert button {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        /* Confirmation Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+        }
+        
+        @media (max-width: 768px) { 
+            .horizontal-actions { flex-direction: column; }
+            .big-btn { padding: 20px 30px !important; font-size: 18px !important; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen">
+        <div class="login-card">
+            <h1>🔐 Smart Expense Tracker</h1>
+            <form id="login-form">
+                <input type="text" id="username" class="login-input" placeholder="Username" value="admin">
+                <input type="password" id="password" class="login-input" placeholder="Password">
+                <button type="submit" class="login-btn">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Budget Alert Popup -->
+    <div id="budget-alert-popup" class="budget-alert">
+        <div>⚠️ BUDGET EXCEEDED!</div>
+        <div style="font-size: 28px; margin: 15px 0;">₹<span id="alert-amount">0</span></div>
+        <div>You're over your budget limit!</div>
+        <button onclick="closeBudgetAlert()">OK</button>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app" class="container" style="display: none;">
+        <header>
+            <h1>🧠 Smart Expense Tracker</h1>
+            <p>Smart Spending Made Simple • Professional Financial Management</p>
+        </header>
+
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="screen active main-screen">
+            <div style="text-align: center;">
+                <h2>👋 Welcome Back</h2>
+                <div class="stats" id="total-spent">Total Spent: ₹0</div>
+                <div class="horizontal-actions">
+                    <button class="btn-primary" onclick="showScreen('add-expense')">➕ Add Expense</button>
+                    <button class="btn-primary" onclick="showScreen('reports')">📊 Reports</button>
+                    <button class="btn-primary" onclick="showScreen('budget')">💰 Budget</button>
+                    <button class="btn-primary" onclick="showScreen('profile')">👤 Profile</button>
+                    <button class="btn-secondary" onclick="showScreen('settings')">⚙️ Settings</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Expense -->
+        <div id="add-expense" class="screen main-screen">
+            <h2>➕ Add New Expense</h2>
+            <form id="expense-form" class="form-container">
+                <input type="text" id="expense-name" placeholder="What did you spend on?" required>
+                <input type="number" id="expense-amount" placeholder="Amount (₹)" step="0.01" required>
+                <select id="expense-category" required>
+                    <option value="">Select Category</option>
+                    <option value="Food">🍔 Food & Dining</option>
+                    <option value="Travel">🚗 Travel & Transport</option>
+                    <option value="Bills">💡 Bills & Utilities</option>
+                    <option value="Entertainment">🎬 Entertainment</option>
+                    <option value="Shopping">🛒 Shopping</option>
+                    <option value="Other">📦 Other</option>
+                </select>
+                <input type="date" id="expense-date">
+                <button type="submit" class="btn-primary big-btn">✅ ADD EXPENSE</button>
+            </form>
+            <button class="btn-secondary big-btn" onclick="showScreen('welcome-screen')">← BACK TO DASHBOARD</button>
+        </div>
+
+        <!-- Reports -->
+        <div id="reports" class="screen main-screen">
+            <h2>📊 Spending Analytics</h2>
+            <canvas id="spending-chart"></canvas>
+            <div id="expense-list"></div>
+            <div style="text-align:center; margin-top:30px;">
+                <button class="btn-primary big-btn" onclick="showClearConfirm()" style="background: linear-gradient(135deg, #ff6b6b, #ee5a52);">🗑️ CLEAR ALL REPORTS</button>
+                <button class="btn-secondary big-btn" onclick="showScreen('welcome-screen')">← BACK TO DASHBOARD</button>
+            </div>
+        </div>
+
+        <!-- Budget -->
+        <div id="budget" class="screen main-screen">
+            <h2>💰 Budget Management</h2>
+            <div class="form-container">
+                <input type="number" id="budget-limit" placeholder="Monthly Budget Limit (₹)" step="0.01">
+                <button onclick="setBudget()" class="btn-primary big-btn">SET BUDGET LIMIT</button>
+                <div id="budget-status" class="stats"></div>
+            </div>
+            <button class="btn-secondary big-btn" onclick="showScreen('welcome-screen')">← BACK TO DASHBOARD</button>
+        </div>
+
+        <!-- Profile -->
+        <div id="profile" class="screen main-screen">
+            <h2>👤 User Profile</h2>
+            <div class="form-container">
+                <input type="text" id="profile-name" placeholder="Full Name">
+                <input type="email" id="profile-email" placeholder="Email">
+                <input type="tel" id="profile-phone" placeholder="Phone">
+                <input type="number" id="savings-goal" placeholder="Savings Goal (₹)">
+                <button onclick="saveProfile()" class="btn-primary big-btn">💾 SAVE PROFILE</button>
+            </div>
+            <button class="btn-secondary big-btn" onclick="showScreen('welcome-screen')">← BACK TO DASHBOARD</button>
+        </div>
+
+        <!-- Settings -->
+        <div id="settings" class="screen main-screen">
+            <h2>⚙️ Application Settings</h2>
+            <div class="form-container">
+                <button onclick="clearData()" class="btn-primary big-btn" style="background: linear-gradient(135deg, #ff6b6b, #ee5a52);">🗑️ CLEAR ALL DATA</button>
+                <button onclick="logout()" class="btn-secondary big-btn">🚪 LOGOUT</button>
+            </div>
+            <button class="btn-primary big-btn" onclick="showScreen('welcome-screen')">← BACK TO DASHBOARD</button>
+        </div>
+    </div>
+
+    <!-- Clear Confirmation Modal -->
+    <div id="clear-modal" class="modal">
+        <div class="modal-content" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(26, 26, 46, 0.98); border: 1px solid rgba(79, 172, 254, 0.4); padding: 40px; border-radius: 20px; text-align: center; max-width: 400px; width: 90%;">
+            <h3 style="color: #ff6b6b; margin-bottom: 20px;">🔐 Confirm Clear Reports</h3>
+            <p>Enter password to delete all reports:</p>
+            <input type="password" id="clear-password" class="login-input" placeholder="Password" style="margin: 20px 0;">
+            <div>
+                <button onclick="confirmClearReports()" class="btn-primary" style="margin-right:15px;">Confirm</button>
+                <button onclick="closeClearModal()" class="btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+        let budgetLimit = parseFloat(localStorage.getItem('budgetLimit')) || 0;
+        let profile = JSON.parse(localStorage.getItem('profile')) || {name: 'Smart User', email: '', phone: '', savingsGoal: 5000};
+        let isLoggedIn = false;
+
+        // Budget Alert Popup
+        function showBudgetAlert(amount) {
+            document.getElementById('alert-amount').textContent = amount.toFixed(2);
+            document.getElementById('budget-alert-popup').style.display = 'block';
+        }
+        function closeBudgetAlert() {
+            document.getElementById('budget-alert-popup').style.display = 'none';
+        }
+
+        // Login
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (document.getElementById('username').value === 'admin' && document.getElementById('password').value === '1234') {
+                isLoggedIn = true;
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+                updateTotal();
+                updateProfileFields();
+            } else {
+                alert('❌ Invalid credentials! Username: admin, Password: 1234');
+            }
+        });
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.main-screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            if (screenId === 'reports') showReports();
+            if (screenId === 'profile') updateProfile();
+            if (screenId === 'budget') updateBudgetStatus();
+        }
+
+        // Add Expense with Budget Check
+        document.getElementById('expense-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('expense-amount').value);
+            const currentTotal = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+            
+            // Check if adding this expense exceeds budget
+            if (budgetLimit > 0 && (currentTotal + amount) > budgetLimit) {
+                const exceedAmount = (currentTotal + amount) - budgetLimit;
+                showBudgetAlert(exceedAmount);
+                return;
+            }
+
+            const expense = {
+                id: Date.now(),
+                name: document.getElementById('expense-name').value,
+                amount: amount,
+                category: document.getElementById('expense-category').value,
+                date: document.getElementById('expense-date').value || new Date().toISOString().split('T')[0]
+            };
+            expenses.push(expense);
+            localStorage.setItem('expenses', JSON.stringify(expenses));
+            updateTotal();
+            document.getElementById('expense-form').reset();
+            alert('✅ Expense added successfully!');
+            showScreen('welcome-screen');
+        });
+
+        function updateTotal() {
+            const total = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+            document.getElementById('total-spent').textContent = `Total Spent: ₹${total.toFixed(2)}`;
+        }
+
+        // Other functions (unchanged but with bigger buttons)
+        function showClearConfirm() { document.getElementById('clear-modal').style.display = 'block'; }
+        function closeClearModal() { document.getElementById('clear-modal').style.display = 'none'; }
+        function confirmClearReports() {
+            if (document.getElementById('clear-password').value === '1234') {
+                expenses = [];
+                localStorage.setItem('expenses', JSON.stringify(expenses));
+                closeClearModal();
+                showReports();
+                updateTotal();
+                alert('✅ All reports cleared!');
+            } else {
+                alert('❌ Wrong password!');
+            }
+        }
+        function showReports() {
+            document.getElementById('expense-list').innerHTML = expenses.map(exp => `
+                <div class="expense-item">
+                    <div><h4>${exp.name}</h4><small>${exp.category} • ${exp.date}</small></div>
+                    <div>₹${exp.amount.toFixed(2)} <button class="edit-btn" onclick="editExpense(${exp.id})">Edit</button><button class="delete-btn" onclick="deleteExpense(${exp.id})">Delete</button></div>
+                </div>
+            `).reverse().join('');
+        }
+        function deleteExpense(id) {
+            expenses = expenses.filter(e => e.id !== id);
+            localStorage.setItem('expenses', JSON.stringify(expenses));
+            showReports();
+            updateTotal();
+        }
+        function editExpense(id) { alert('✏️ Edit feature coming soon!'); }
+        function setBudget() {
+            budgetLimit = parseFloat(document.getElementById('budget-limit').value) || 0;
+            localStorage.setItem('budgetLimit', budgetLimit);
+            updateBudgetStatus();
+        }
+        function updateBudgetStatus() {
+            const total = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+            document.getElementById('budget-status').innerHTML = `Budget: ₹${budgetLimit.toFixed(2)} | Spent: ₹${total.toFixed(2)}`;
+        }
+        function updateProfileFields() {
+            document.getElementById('profile-name').value = profile.name;
+            document.getElementById('profile-email').value = profile.email;
+            document.getElementById('profile-phone').value = profile.phone;
+            document.getElementById('savings-goal').value = profile.savingsGoal;
+        }
+        function saveProfile() {
+            profile = {
+                name: document.getElementById('profile-name').value,
+                email: document.getElementById('profile-email').value,
+                phone: document.getElementById('profile-phone').value,
+                savingsGoal: parseFloat(document.getElementById('savings-goal').value) || 0
+            };
+            localStorage.setItem('profile', JSON.stringify(profile));
+            alert('✅ Profile saved!');
+        }
+        function updateProfile() {
+            document.getElementById('profile-total').textContent = expenses.length;
+            document.getElementById('smart-score').textContent = '90%';
+            updateProfileFields();
+        }
+        function clearData() {
+            if (confirm('Clear all data?')) localStorage.clear();
+        }
+        function logout() {
+            isLoggedIn = false;
+            document.getElementById('main-app').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'flex';
+            document.getElementById('username').value = 'admin';
+            document.getElementById('password').value = '';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('password').value = '1234';
+        });
+    </script>
+</body>
+</html>
